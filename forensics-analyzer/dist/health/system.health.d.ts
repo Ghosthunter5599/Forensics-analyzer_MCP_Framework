@@ -1,12 +1,6 @@
-import { HealthCheckInterface, HealthCheckResult } from '@nitrostack/core';
-/**
- * System Health Check
- *
- * Monitors system resources and uptime
- */
-export declare class SystemHealthCheck implements HealthCheckInterface {
-    private startTime;
-    constructor();
+import { HealthCheckResult } from '@nitrostack/core';
+export declare class SystemHealthCheck {
+    name: string;
     check(): Promise<HealthCheckResult>;
 }
 //# sourceMappingURL=system.health.d.ts.map

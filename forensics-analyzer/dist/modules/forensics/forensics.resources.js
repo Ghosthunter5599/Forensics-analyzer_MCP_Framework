@@ -10,7 +10,19 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { ResourceDecorator as Resource } from '@nitrostack/core';
 import * as fs from 'fs';
 import * as path from 'path';
+import { DiscoveryEngine } from '../../core/discovery.js';
 export class ForensicsResources {
+    async getCapabilities(uri, ctx) {
+        ctx.logger.info('Fetching dynamic capability matrix');
+        const summary = DiscoveryEngine.getSummary();
+        return {
+            contents: [{
+                    uri,
+                    mimeType: 'application/json',
+                    text: JSON.stringify(summary, null, 2)
+                }]
+        };
+    }
     async getCustody(uri, ctx) {
         ctx.logger.info('Fetching chain of custody log');
         const logPath = path.join(process.cwd(), 'evidence', 'chain_of_custody.jsonl');
@@ -28,6 +40,7 @@ export class ForensicsResources {
         };
     }
     async getHealth(uri, ctx) {
+        const summary = DiscoveryEngine.getSummary();
         return {
             contents: [{
                     uri,
@@ -35,21 +48,26 @@ export class ForensicsResources {
                     text: JSON.stringify({
                         status: 'HEALTHY',
                         timestamp: new Date().toISOString(),
-                        capabilities: [
-                            'extract_metadata',
-                            'extract_strings',
-                            'scan_iocs',
-                            'check_threat_intel',
-                            'windows_image_info',
-                            'windows_pslist',
-                            'binwalk_scan',
-                            'pcap_analyze'
-                        ]
+                        available_tools_count: summary.available_count,
+                        total_tools_count: summary.total_tools,
+                        available_tools: summary.available_tools.map(t => t.name),
+                        missing_tools: summary.missing_tools.map(t => t.name)
                     }, null, 2)
                 }]
         };
     }
 }
+__decorate([
+    Resource({
+        uri: 'forensics://capabilities',
+        name: 'Dynamic Capabilities Matrix',
+        description: 'Real-time host forensic tools and runtime capabilities matrix',
+        mimeType: 'application/json'
+    }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], ForensicsResources.prototype, "getCapabilities", null);
 __decorate([
     Resource({
         uri: 'forensics://custody',

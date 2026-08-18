@@ -1,55 +1,23 @@
-import { HealthCheck, HealthCheckInterface, HealthCheckResult } from '@nitrostack/core';
+import { HealthCheckResult } from '@nitrostack/core';
+import { DiscoveryEngine } from '../core/discovery.js';
 
-/**
- * System Health Check
- * 
- * Monitors system resources and uptime
- */
-@HealthCheck({ 
-  name: 'system', 
-  description: 'System resource and uptime check',
-  interval: 30 // Check every 30 seconds
-})
-export class SystemHealthCheck implements HealthCheckInterface {
-  private startTime: number;
-
-  constructor() {
-    this.startTime = Date.now();
-  }
+export class SystemHealthCheck {
+  name = 'system';
 
   async check(): Promise<HealthCheckResult> {
-    try {
-      const memoryUsage = process.memoryUsage();
-      const uptime = Date.now() - this.startTime;
-      const uptimeSeconds = Math.floor(uptime / 1000);
-      
-      // Convert memory to MB
-      const memoryUsedMB = Math.round(memoryUsage.heapUsed / 1024 / 1024);
-      const memoryTotalMB = Math.round(memoryUsage.heapTotal / 1024 / 1024);
-      
-      // Consider unhealthy if memory usage is > 90%
-      const memoryPercent = (memoryUsage.heapUsed / memoryUsage.heapTotal) * 100;
-      const isHealthy = memoryPercent < 90;
-      
-      return {
-        status: isHealthy ? 'up' : 'degraded',
-        message: isHealthy 
-          ? 'System is healthy' 
-          : 'High memory usage detected',
-        details: {
-          uptime: `${uptimeSeconds}s`,
-          memory: `${memoryUsedMB}MB / ${memoryTotalMB}MB (${Math.round(memoryPercent)}%)`,
-          pid: process.pid,
-          nodeVersion: process.version,
-        },
-      };
-    } catch (error: any) {
-      return {
-        status: 'down',
-        message: 'System health check failed',
-        details: error.message,
-      };
-    }
+    const summary = DiscoveryEngine.getSummary();
+
+    return {
+      status: 'up',
+      details: {
+        timestamp: new Date().toISOString(),
+        host: process.platform,
+        arch: process.arch,
+        nodeVersion: process.version,
+        tools_discovered: `${summary.available_count}/${summary.total_tools}`,
+        available_tools: summary.available_tools.map(t => t.name),
+        missing_tools: summary.missing_tools.map(t => t.name)
+      }
+    };
   }
 }
-
